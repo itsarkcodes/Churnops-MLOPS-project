@@ -1,0 +1,28 @@
+# python related
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# environment variables and secrets
+.env
+.env.*
+
+# MLflow local tracking files
+mlruns/
+mlflow.db
+mlflow.db-shm
+mlflow.db-wal
+
+# ide and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# logs
+*.log
+
+# Temporary files
+*.tmp

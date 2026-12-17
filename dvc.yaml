@@ -1,0 +1,20 @@
+
+stages:
+  clean:
+    cmd: python -m src.data.clean_data
+    deps:
+      - src/data/clean_data.py
+      - data/raw/customer_churn.csv
+    outs:
+      - data/processed/customer_churn_clean.csv
+
+  train:
+    cmd: python -m src.training.train
+    deps:
+      - src/training/train.py
+      - src/data/preprocessing.py
+      - data/processed/customer_churn_clean.csv
+      - requirements.txt
+    outs:
+      - models/best_model.joblib
+      - reports/evaluation.json

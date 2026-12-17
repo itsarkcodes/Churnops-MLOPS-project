@@ -1,0 +1,46 @@
+schema: '2.0'
+stages:
+  clean:
+    cmd: python -m src.data.clean_data
+    deps:
+    - path: data/raw/customer_churn.csv
+      hash: md5
+      md5: 3b0bfab28a8101b4e4fdd08025a5c235
+      size: 970457
+    - path: src/data/clean_data.py
+      hash: md5
+      md5: 5d8e83a8f34de3be1ce33aa07ecc8ec0
+      size: 1214
+    outs:
+    - path: data/processed/customer_churn_clean.csv
+      hash: md5
+      md5: c999430204caa3a2a76fecc15a0eb107
+      size: 899834
+  train:
+    cmd: python -m src.training.train
+    deps:
+    - path: data/processed/customer_churn_clean.csv
+      hash: md5
+      md5: c999430204caa3a2a76fecc15a0eb107
+      size: 899834
+    - path: requirements.txt
+      hash: md5
+      md5: d71857759b84f6febeaed824ec2f594a
+      size: 72
+    - path: src/data/preprocessing.py
+      hash: md5
+      md5: e9975c36a0b42112c276b5e8a8422c0e
+      size: 991
+    - path: src/training/train.py
+      hash: md5
+      md5: aebf529c0896c1ca586e8afd0dedf582
+      size: 8928
+    outs:
+    - path: models/best_model.joblib
+      hash: md5
+      md5: b0f3524653daf089652e193b51951b10
+      size: 7562
+    - path: reports/evaluation.json
+      hash: md5
+      md5: 356e3366c1905a898406a76aae3d9cd7
+      size: 800
