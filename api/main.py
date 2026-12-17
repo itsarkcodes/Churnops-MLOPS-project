@@ -1,6 +1,6 @@
 
 from pathlib import Path
-
+from api.prediction_logger import log_prediction
 import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException
@@ -108,6 +108,7 @@ def health():
 # --------------------------------------------------
 
 @app.post("/predict")
+@app.post("/predict")
 def predict(customer: CustomerFeatures):
     try:
         # Convert customer input into a DataFrame
@@ -124,6 +125,13 @@ def predict(customer: CustomerFeatures):
         # Convert model output into readable label
         prediction_label = (
             "Churn" if str(prediction) == "Yes" else "No Churn"
+        )
+
+        # Record the successful prediction
+        log_prediction(
+            customer_features=customer.model_dump(),
+            prediction=prediction_label,
+            churn_probability=churn_probability,
         )
 
         # Increment Prometheus prediction counter

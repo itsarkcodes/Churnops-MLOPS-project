@@ -23,6 +23,5 @@ Thumbs.db
 
 # logs
 *.log
-
-# Temporary files
-*.tmp
+# Runtime prediction data - do not commit customer data
+data/monitoring/
