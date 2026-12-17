@@ -1,0 +1,13 @@
+
+FROM python:3.13-slim
+
+WORKDIR /app
+
+COPY requirements-drift.txt .
+
+RUN pip install --no-cache-dir -r requirements-drift.txt
+
+COPY src/ ./src/
+COPY data/processed/customer_churn_clean.csv ./data/processed/
+
+CMD ["python", "-m", "src.monitoring.drift_cronjob"]

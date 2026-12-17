@@ -6,12 +6,17 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
+from prometheus_client import Counter
+from prometheus_fastapi_instrumentator import Instrumentator
 
-# add the project paths
+
+# --------------------------------------------------
+# paths and model loading
+# --------------------------------------------------
+
 ROOT_DIR = Path(__file__).resolve().parents[1]
 MODEL_PATH = ROOT_DIR / "models" / "best_model.joblib"
 
-# load the trained model
 if not MODEL_PATH.exists():
     raise FileNotFoundError(
         f"Model not found at {MODEL_PATH}. Run the training pipeline first."
@@ -19,14 +24,37 @@ if not MODEL_PATH.exists():
 
 model = joblib.load(MODEL_PATH)
 
+
+# --------------------------------------------------
+# FastAPI application
+# --------------------------------------------------
+
 app = FastAPI(
     title="ChurnOps API",
-    description="Customer churn prediction API powered by a machine learning model.",
+    description="Customer churn prediction API powered by machine learning.",
     version="1.0.0",
 )
 
 
-# Input data expected by the model
+# --------------------------------------------------
+# Prometheus custom metrics
+# --------------------------------------------------
+
+CHURN_PREDICTIONS = Counter(
+    "churnops_predictions_total",
+    "Total number of churn predictions",
+    ["prediction"],
+)
+
+
+# Automatically collect HTTP request metrics
+Instrumentator().instrument(app).expose(app)
+
+
+# --------------------------------------------------
+# Customer input schema
+# --------------------------------------------------
+
 class CustomerFeatures(BaseModel):
     gender: str
     SeniorCitizen: int = Field(ge=0, le=1)
@@ -49,14 +77,23 @@ class CustomerFeatures(BaseModel):
     TotalCharges: float = Field(ge=0)
 
 
+# --------------------------------------------------
+# Home endpoint
+# --------------------------------------------------
+
 @app.get("/")
 def home():
     return {
         "message": "Welcome to ChurnOps API",
         "docs": "/docs",
+        "metrics": "/metrics",
         "status": "running",
     }
 
+
+# --------------------------------------------------
+# Health endpoint
+# --------------------------------------------------
 
 @app.get("/health")
 def health():
@@ -66,18 +103,36 @@ def health():
     }
 
 
+# --------------------------------------------------
+# Prediction endpoint
+# --------------------------------------------------
+
 @app.post("/predict")
 def predict(customer: CustomerFeatures):
     try:
+        # Convert customer input into a DataFrame
         customer_data = pd.DataFrame([customer.model_dump()])
 
+        # Generate prediction
         prediction = model.predict(customer_data)[0]
+
+        # Generate prediction probabilities
         probabilities = model.predict_proba(customer_data)[0]
 
         churn_probability = float(probabilities[1])
 
+        # Convert model output into readable label
+        prediction_label = (
+            "Churn" if str(prediction) == "Yes" else "No Churn"
+        )
+
+        # Increment Prometheus prediction counter
+        CHURN_PREDICTIONS.labels(
+            prediction=prediction_label
+        ).inc()
+
         return {
-            "prediction": "Churn" if str(prediction) == "Yes" else "No Churn",
+            "prediction": prediction_label,
             "churn_probability": round(churn_probability, 4),
             "model": "ChurnOps best_model",
         }

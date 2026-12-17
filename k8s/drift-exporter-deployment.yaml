@@ -1,0 +1,38 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: churnops-drift-exporter
+  labels:
+    app: churnops-drift-exporter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: churnops-drift-exporter
+  template:
+    metadata:
+      labels:
+        app: churnops-drift-exporter
+    spec:
+      containers:
+        - name: drift-exporter
+          image: churnops-drift-exporter:v2
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: metrics
+              containerPort: 9101
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              cpu: 500m
+              memory: 2Gi
+          readinessProbe:
+            httpGet:
+              path: /metrics
+              port: 9101
+            initialDelaySeconds: 10
+            periodSeconds: 15

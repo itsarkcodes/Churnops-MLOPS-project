@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: churnops-pushgateway
+  labels:
+    app: churnops-pushgateway
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: churnops-pushgateway
+  template:
+    metadata:
+      labels:
+        app: churnops-pushgateway
+    spec:
+      containers:
+        - name: pushgateway
+          image: prom/pushgateway:v1.11.2
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 9091
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
