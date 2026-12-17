@@ -44,7 +44,7 @@ The following screenshots demonstrate the implemented ChurnOps components.
 
 Comparison of Logistic Regression and Random Forest experiments, including model parameters and evaluation metrics.
 
-![MLflow Experiment Tracking](docs\images\mlflow-experiments.png)
+![MLflow Experiment Tracking](docs/images/mlflow-experiments.png)
 
 ### 2. FastAPI – Prediction API
 
