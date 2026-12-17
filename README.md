@@ -1,88 +1,367 @@
-# ChurnOps: End-to-End MLOps Platform
+# ChurnOps — End-to-End MLOps Platform
 
-**A lightweight, end-to-end MLOps project for customer churn prediction, model training, experiment tracking, data versioning and model deployment.**
+An end-to-end MLOps project for predicting customer churn and demonstrating how machine learning models can be trained, deployed, monitored, and maintained using modern DevOps and MLOps practices.
 
-ChurnOps demonstrates how a machine learning model can move from raw data to a deployed prediction API using practical MLOps tools and workflows.
+**Primary focus:** MLOps, automation, deployment, monitoring, and model lifecycle management.
 
-The project uses a small customer churn prediction use case to demonstrate the infrastructure and automation involved in managing the ML lifecycle.
+---
 
-## Project Overview
+## 1. Project Overview
 
-ChurnOps predicts whether a telecommunications customer is likely to leave a service. The primary objective is to demonstrate an end-to-end MLOps workflow, rather than build a complex machine learning application.
+ChurnOps is a customer churn prediction platform built using the IBM Telco Customer Churn dataset.
 
-### Current capabilities
+The project demonstrates an end-to-end machine learning lifecycle:
 
-- Dataset inspection, cleaning and preprocessing
-- Machine learning model training and evaluation
-- MLflow experiment tracking
-- DVC data and pipeline versioning
-- FastAPI model-serving API
-- Docker containerization
+- Data inspection and cleaning
+- Feature preprocessing
+- Model training and evaluation
+- Experiment tracking with MLflow
+- Data and pipeline versioning with DVC
+- Model serving through FastAPI
+- Containerization using Docker
+- CI using GitHub Actions
+- Kubernetes deployment using Kind
+- Monitoring using Prometheus and Grafana
+- Data drift detection using Evidently AI
+- Scheduled drift detection using Kubernetes CronJobs
+- Metric delivery through Prometheus Pushgateway
 
-### Planned capabilities
+The machine learning application is intentionally lightweight. The main objective is to demonstrate practical MLOps engineering.
 
-- GitHub Actions CI/CD automation
-- Kubernetes deployment
-- Prometheus and Grafana monitoring
-- Data and model drift detection with Evidently
-- Automated model retraining workflow
-
-## Architecture
+## 2. Architecture
 
 ```mermaid
 flowchart TD
-    A[Raw Customer Churn Dataset] --> B[Data Cleaning]
-    B --> C[Processed Dataset]
-    C --> D[Preprocessing and Training]
+    A[Telco Customer Churn Dataset] --> B[Data Cleaning]
+    B --> C[Feature Preprocessing]
+    C --> D[Model Training]
     D --> E[Model Evaluation]
-    E --> F[Best Model Artifact]
-    D --> G[MLflow Experiment Tracking]
-    C --> H[DVC Data Versioning]
-    F --> I[FastAPI Model API]
-    I --> J[Docker Container]
-    J --> K[Prediction Endpoint]
-    
-    L[GitHub Actions - Planned] -.-> D
-    M[Kubernetes - Planned] -.-> J
-    N[Prometheus and Grafana - Planned] -.-> J
-    O[Evidently Drift Detection - Planned] -.-> E
+    E --> F[MLflow Experiment Tracking]
+    E --> G[DVC Versioning]
+    E --> H[Trained Model]
+
+    H --> I[FastAPI]
+    I --> J[Docker Image]
+    J --> K[Kubernetes - Kind]
+
+    K --> L[Prometheus]
+    L --> M[Grafana]
+
+    N[Kubernetes CronJob] --> O[Evidently AI]
+    O --> P[Drift Metrics]
+    P --> Q[Pushgateway]
+    Q --> L
+
+    R[GitHub Repository] --> S[GitHub Actions CI]
+    S --> T[Automated Tests]
+    S --> U[Docker Build Validation]
 ```
 
-## Technology Stack
+## 3. Technology Stack
 
-| Area | Technology |
+| Category | Technology |
 |---|---|
 | Programming | Python |
-| Data processing | Pandas, NumPy |
-| Machine learning | Scikit-learn |
-| Experiment tracking | MLflow |
-| Data and pipeline versioning | DVC |
+| Machine Learning | Scikit-learn |
+| Data Processing | Pandas, NumPy |
+| Experiment Tracking | MLflow |
+| Data Versioning | DVC |
 | API | FastAPI |
-| API server | Uvicorn |
+| API Server | Uvicorn |
 | Containerization | Docker |
-| CI/CD | GitHub Actions (planned) |
-| Orchestration | Kubernetes (planned) |
-| Monitoring | Prometheus, Grafana (planned) |
-| Drift detection | Evidently (planned) |
+| Container Orchestration | Kubernetes |
+| Local Kubernetes | Kind |
+| CI | GitHub Actions |
+| Monitoring | Prometheus |
+| Visualization | Grafana |
+| Data Drift | Evidently AI |
+| Metric Gateway | Prometheus Pushgateway |
+| Testing | Pytest |
+| Version Control | Git and GitHub |
 
-## Project Structure
+## 4. Dataset
+
+**Dataset:** IBM Telco Customer Churn
+
+Source:
+https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv
+
+Dataset details:
+
+- Original records: 7,043
+- Original columns: 21
+- Cleaned records: 7,032
+- Cleaned columns: 20
+- Target variable: `Churn`
+
+The `customerID` column is removed because it is an identifier rather than a useful model feature.
+
+`TotalCharges` is converted to numeric, and 11 records with missing values are removed.
+
+## 5. Machine Learning Pipeline
+
+Two classification models are trained and evaluated:
+
+1. Logistic Regression
+2. Random Forest
+
+The dataset is split using stratified 80/20 train-test splitting with random state 42.
+
+### Model evaluation
+
+| Model | Accuracy | Precision | Recall | F1 Score | ROC-AUC |
+|---|---:|---:|---:|---:|---:|
+| Logistic Regression | 0.7257 | 0.4901 | 0.7968 | 0.6069 | 0.8351 |
+| Random Forest | 0.7605 | 0.5414 | 0.6471 | 0.5895 | 0.8154 |
+
+Logistic Regression is selected as the current best model based on F1 score.
+
+The preprocessing pipeline uses:
+- StandardScaler for numerical features.
+- OneHotEncoder for categorical features.
+- ColumnTransformer to combine preprocessing steps.
+
+## 6. Experiment Tracking and Versioning
+
+### MLflow
+
+MLflow is used to track:
+- Model parameters
+- Evaluation metrics
+- Training experiments
+- Model artifacts
+
+Experiment name: `ChurnOps-Customer-Churn`
+
+### DVC
+
+DVC manages dataset and pipeline artifact versioning.
+
+Pipeline stages:
+- Data cleaning
+- Model training
+
+Commands:
+
+```bash
+dvc repro
+dvc status
+dvc dag
+dvc push
+```
+
+The project uses a local DVC remote for artifact storage during development.
+
+## 7. API Development
+
+FastAPI provides an interface for serving churn predictions.
+
+Implemented endpoints:
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/` | GET | API information |
+| `/health` | GET | Health check |
+| `/predict` | POST | Generate churn prediction |
+| `/metrics` | GET | Prometheus metrics |
+
+The prediction endpoint accepts customer information and returns:
+
+- Churn prediction
+- Churn probability
+- Model information
+
+Interactive API documentation:
+
+`http://localhost:8000/docs`
+
+Local development:
+
+```bash
+uvicorn api.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+## 8. Docker
+
+The FastAPI application is containerized using Docker.
+
+The image includes:
+- FastAPI application
+- Trained model artifact
+- Required Python dependencies
+- Prometheus instrumentation
+
+Build the image:
+
+```bash
+docker build -t churnops-api:v2 .
+```
+
+Run locally:
+
+```bash
+docker run -p 8000:8000 churnops-api:v2
+```
+
+## 9. CI — GitHub Actions
+
+GitHub Actions runs an automated CI workflow on pushes and pull requests targeting `main`.
+
+Current workflow:
+
+1. Checkout repository.
+2. Set up Python.
+3. Install API dependencies.
+4. Run Pytest.
+5. Build the Docker image.
+
+Workflow file:
+
+`.github/workflows/ci.yml`
+
+The CI workflow has been successfully executed.
+
+## 10. Kubernetes Deployment
+
+The application is deployed locally using Kind.
+
+Cluster:
+- Name: `churnops-cluster`
+- Kubernetes version: v1.37.0
+- Environment: Local Kubernetes using Docker
+
+### API deployment
+
+- Deployment: `churnops-api`
+- Replicas: 2
+- Container port: 8000
+- Service: `churnops-service`
+- Service type: NodePort
+- Health checks: Readiness and liveness probes
+
+The API runs with two replicas inside Kubernetes.
+
+### Monitoring deployments
+
+| Component | Kubernetes resource |
+|---|---|
+| API | Deployment |
+| Prometheus | Deployment |
+| Grafana | Deployment |
+| Pushgateway | Deployment |
+| Drift detection | CronJob |
+
+## 11. Monitoring with Prometheus and Grafana
+
+Prometheus collects application and drift monitoring metrics.
+
+### API metrics
+
+- Total predictions
+- Predictions by type
+- HTTP request rate
+- HTTP error rate
+- API latency (p95)
+- API availability
+
+### Drift metrics
+
+- `churnops_drifted_columns`
+- `churnops_drift_share`
+- `churnops_feature_drift_detected`
+- `churnops_feature_drift_score`
+- `churnops_dataset_drift_detected`
+
+Prometheus discovers the API pods through Kubernetes pod discovery and scrapes drift metrics from Pushgateway.
+
+### Grafana
+
+Grafana uses Prometheus as its data source.
+
+Dashboard: `ChurnOps - MLOps Monitoring`
+
+The dashboard contains panels for API performance, prediction activity, service availability, and data drift.
+
+## 12. Data Drift Detection
+
+Evidently AI is used to detect changes in customer data distributions.
+
+The current implementation compares reference data with a simulated current dataset.
+
+The simulation deliberately modifies:
+- `MonthlyCharges`
+- `tenure`
+- `Contract`
+
+The latest test detected three drifting features:
+
+| Feature | Drift detected |
+|---|---|
+| tenure | Yes |
+| MonthlyCharges | Yes |
+| Contract | Yes |
+
+Observed drift share: approximately 0.1579 (3 out of 19 features).
+
+The current dataset-level drift threshold is 0.5, so the overall dataset drift flag remains false.
+
+**Important:** This is currently a controlled drift simulation, not yet drift detection on genuine incoming production customer data.
+
+## 13. Scheduled Drift Detection
+
+Drift detection runs as a Kubernetes CronJob.
+
+Resource:
+`churnops-drift-detection`
+
+Schedule:
+
+```cron
+*/5 * * * *
+```
+
+This executes drift detection every five minutes.
+
+Workflow:
+
+1. Kubernetes starts the CronJob.
+2. Evidently compares reference and simulated current data.
+3. Drift metrics are generated.
+4. Metrics are pushed to Prometheus Pushgateway.
+5. Prometheus scrapes Pushgateway.
+6. Grafana displays the latest drift metrics.
+
+Pushgateway is used because the drift detection process is a short-lived batch job rather than a continuously running service.
+
+## 14. Repository Structure
 
 ```text
 ChurnOps/
 │
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+│
 ├── api/
-│   ├── __init__.py
 │   └── main.py
 │
 ├── data/
 │   ├── raw/
 │   └── processed/
 │
+├── k8s/
+│   ├── prometheus-config.yaml
+│   ├── prometheus-rbac.yaml
+│   ├── drift-cronjob.yaml
+│   ├── pushgateway-deployment.yaml
+│   ├── pushgateway-service.yaml
+│   └── [other Kubernetes manifests]
+│
 ├── models/
 │   └── best_model.joblib
 │
 ├── reports/
-│   └── evaluation.json
+│   └── drift/
 │
 ├── src/
 │   ├── data/
@@ -90,229 +369,142 @@ ChurnOps/
 │   │   ├── clean_data.py
 │   │   └── preprocessing.py
 │   │
-│   └── training/
-│       └── train.py
+│   ├── training/
+│   │   └── train.py
+│   │
+│   └── monitoring/
+│       ├── data_drift.py
+│       ├── drift_exporter.py
+│       └── drift_cronjob.py
 │
 ├── tests/
+│   └── test_api.py
 │
+├── Dockerfile
+├── Dockerfile.drift
 ├── .dockerignore
 ├── .gitignore
-├── Dockerfile
 ├── dvc.yaml
-├── dvc.lock
-├── requirements.txt
 ├── requirements-api.txt
+├── requirements-drift.txt
+├── requirements.txt
 └── README.md
 ```
 
-## Dataset
-
-The project uses the IBM Telco Customer Churn dataset.
-
-- Original records: 7,043
-- Records after cleaning: 7,032
-- Target column: `Churn`
-- Prediction classes: `Yes` and `No`
-
-Dataset source:
-
-https://github.com/IBM/telco-customer-churn-on-icp4d
-
-## Getting Started
+## 15. Running the Project
 
 ### Prerequisites
 
 - Python
 - Git
 - Docker Desktop
-- DVC
+- kubectl
+- Kind
 
-### 1. Clone the repository
+### Clone repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/ChurnOps.git
-cd ChurnOps
+git clone https://github.com/itsarkcodes/Churnops-MLOPS-project.git
+cd Churnops-MLOPS-project
 ```
 
-### 2. Create a virtual environment
+### Create environment
 
 ```bash
 python -m venv .venv
 ```
 
-Activate on Windows PowerShell:
+Activate on Windows:
 
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
 
-### 3. Install dependencies
+Install dependencies:
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-api.txt
+pip install pytest httpx
 ```
 
-### 4. Prepare the dataset
-
-Download the IBM Telco Customer Churn CSV and save it as:
-
-```text
-data/raw/customer_churn.csv
-```
-
-If DVC metadata is available and your configured DVC remote is accessible, use:
+### Run tests
 
 ```bash
-dvc pull
+python -m pytest tests/ -v
 ```
 
-Otherwise, add the dataset manually and reproduce the pipeline as appropriate.
-
-### 5. Run the DVC pipeline
-
-```bash
-dvc repro
-```
-
-This executes the configured data-cleaning and model-training stages.
-
-### 6. Launch MLflow
-
-```bash
-mlflow ui --backend-store-uri sqlite:///mlflow.db --host 127.0.0.1 --port 5000
-```
-
-Open:
-
-http://127.0.0.1:5000
-
-### 7. Start the API
+### Run API
 
 ```bash
 uvicorn api.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-API documentation:
+### Access API documentation
 
-http://127.0.0.1:8000/docs
+`http://localhost:8000/docs`
 
-Health endpoint:
+### Kubernetes
 
-http://127.0.0.1:8000/health
-
-## Docker Deployment
-
-Build the Docker image:
+The Kubernetes manifests in `k8s/` can be applied to a suitably configured Kind cluster.
 
 ```bash
-docker build -t churnops-api:v1 .
+kubectl get pods
+kubectl get deployments
+kubectl get services
+kubectl get cronjobs
 ```
 
-Run the container:
+Note: A fresh deployment also requires building and loading the required Docker images into Kind and configuring the monitoring resources.
 
-```bash
-docker run -d --name churnops-api -p 8000:8000 churnops-api:v1
-```
+## 16. Current Project Status
 
-Check the running container:
-
-```bash
-docker ps
-```
-
-View logs:
-
-```bash
-docker logs churnops-api
-```
-
-Stop the container:
-
-```bash
-docker stop churnops-api
-```
-
-## API Usage
-
-### Health check
-
-`GET /health`
-
-Example response:
-
-```json
-{
-  "status": "healthy",
-  "model_loaded": true
-}
-```
-
-### Customer churn prediction
-
-`POST /predict`
-
-The API accepts customer information and returns a prediction with a churn probability.
-
-Example response:
-
-```json
-{
-  "prediction": "No Churn",
-  "churn_probability": 0.348,
-  "model": "ChurnOps best_model"
-}
-```
-
-## Model Training and Evaluation
-
-The project experiments with:
-
-- Logistic Regression
-- Random Forest
-
-The models are evaluated using:
-
-- Accuracy
-- Precision
-- Recall
-- F1-score
-- ROC-AUC
-
-The current best model is selected using F1-score and saved as a Joblib artifact.
-
-MLflow tracks training parameters, metrics and model runs.
-
-## Data and Pipeline Versioning
-
-DVC manages the dataset and pipeline dependencies.
-
-The pipeline currently contains:
-
-1. Data cleaning
-2. Model training
-
-Run `dvc repro` to execute the pipeline and `dvc status` to inspect its state.
-
-The current local DVC remote is machine-specific. A shared or cloud-accessible remote must be configured for other developers and GitHub Actions to retrieve DVC artifacts.
-
-## Project Roadmap
+### Completed
 
 - [x] Dataset inspection and cleaning
-- [x] ML preprocessing
-- [x] Model training and evaluation
+- [x] Feature preprocessing
+- [x] Logistic Regression and Random Forest training
+- [x] Model evaluation and selection
 - [x] MLflow experiment tracking
-- [x] DVC data and pipeline versioning
-- [x] FastAPI model serving
+- [x] DVC pipeline and versioning
+- [x] FastAPI prediction service
+- [x] API tests using Pytest
 - [x] Docker containerization
-- [ ] Automated tests with Pytest
-- [ ] GitHub Actions CI/CD
-- [ ] Kubernetes deployment
-- [ ] Prometheus and Grafana monitoring
-- [ ] Model and data drift detection
-- [ ] Automated retraining workflow
+- [x] GitHub repository
+- [x] GitHub Actions CI
+- [x] Kind Kubernetes cluster
+- [x] Kubernetes API deployment with two replicas
+- [x] Kubernetes health checks
+- [x] Prometheus deployment and scraping
+- [x] Grafana deployment and dashboard
+- [x] API metrics instrumentation
+- [x] Evidently AI drift detection
+- [x] Pushgateway deployment
+- [x] Scheduled Kubernetes drift detection CronJob
+- [x] Drift metrics visible in Prometheus
+- [x] Prometheus targets verified UP
 
-## Project Goal
+### Planned improvements
 
-ChurnOps is designed as a practical MLOps proof-of-work project demonstrating how to build, track, package, deploy and monitor machine learning systems using commonly adopted DevOps and MLOps technologies.
+- [ ] Replace simulated drift with actual incoming customer/prediction data
+- [ ] Store and manage reference and current data windows
+- [ ] Add prediction logging and data collection
+- [ ] Implement model performance monitoring
+- [ ] Add automated model retraining
+- [ ] Integrate DVC into the retraining workflow
+- [ ] Extend CI/CD to publish Docker images
+- [ ] Automate Kubernetes deployment from CI/CD
+- [ ] Add monitoring alerts for drift and API failures
+- [ ] Improve secrets and configuration management
+- [ ] Add persistent storage for reports and monitoring data
 
-**Focus: Practical MLOps engineering, automation and reproducibility.**
+## 17. Project Objective
+
+ChurnOps aims to demonstrate practical MLOps engineering by combining machine learning, data and model versioning, automated testing, containerization, Kubernetes orchestration, monitoring, and model lifecycle automation.
+
+The goal is to build a small but realistic ML application with a production-oriented MLOps workflow, using a local development environment wherever possible to minimize infrastructure costs.
+
+---
+
+**Author:** Aliraza Khan
+
+**GitHub:** https://github.com/itsarkcodes/Churnops-MLOPS-project
