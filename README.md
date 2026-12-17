@@ -36,6 +36,52 @@ flowchart TD
     R --> I
 ```
 
+## Project Screenshots
+
+The following screenshots demonstrate the implemented ChurnOps components.
+
+### 1. MLflow – Experiment Tracking
+
+Comparison of Logistic Regression and Random Forest experiments, including model parameters and evaluation metrics.
+
+![MLflow Experiment Tracking](docs\images\mlflow-experiments.png)
+
+### 2. FastAPI – Prediction API
+
+Interactive Swagger documentation showing API endpoints and a successful customer churn prediction.
+
+![FastAPI Swagger UI](docs/images/fastapi-swagger.png)
+
+### 3. Docker – Containerization
+
+Docker images used to package the ChurnOps API and drift detection application.
+
+![Docker Images](docs/images/docker-images.png)
+
+### 4. Kubernetes – Application Deployment
+
+ChurnOps Kubernetes deployment showing API pods, replicas and deployment status.
+
+![Kubernetes Deployment](docs/images/kubernetes-deployment.png)
+
+### 5. GitHub Actions – Continuous Integration
+
+Successful CI workflow showing automated testing and Docker build validation.
+
+![GitHub Actions CI](docs/images/github-actions.png)
+
+### 6. Grafana – MLOps Monitoring Dashboard
+
+ChurnOps monitoring dashboard showing API performance, prediction metrics and drift monitoring panels.
+
+![Grafana Dashboard](docs/images/grafana-dashboard.png)
+
+### 7. Evidently AI – Data Drift Detection
+
+Data drift report showing dataset-level and individual feature-level drift analysis.
+
+![Evidently Drift Report](docs/images/evidently-drift-report.png)
+
 ## Technology Stack
 
 | Category | Technologies |
@@ -407,6 +453,16 @@ ChurnOps/
 │   ├── pushgateway-deployment.yaml
 │   ├── pushgateway-service.yaml
 │   └── drift-cronjob.yaml
+│
+├── docs/
+│   └── images/
+│       ├── mlflow-experiments.png
+│       ├── fastapi-swagger.png
+│       ├── docker-images.png
+│       ├── kubernetes-deployment.png
+│       ├── github-actions.png
+│       ├── grafana-dashboard.png
+│       └── evidently-drift-report.png
 │
 ├── .github/
 │   └── workflows/
