@@ -11,30 +11,7 @@ The project demonstrates how machine learning applications can be developed, pac
 The machine learning application uses a Telco Customer Churn dataset. The primary focus is on implementing MLOps infrastructure and automation rather than developing a complex machine learning model.
 
 ## Architecture
-
-```mermaid
-flowchart TD
-    A[Telco Customer Churn Dataset] --> B[Data Cleaning and Preprocessing]
-    B --> C[Model Training]
-    C --> D[Model Evaluation]
-    D --> E[MLflow Experiment Tracking]
-    B --> F[DVC Pipeline]
-    C --> F
-    D --> F
-    E --> G[Best Model Artifact]
-    G --> H[FastAPI Prediction API]
-    H --> I[Docker Container]
-    I --> J[Kubernetes - Kind]
-    J --> K[Prometheus]
-    K --> L[Grafana Dashboard]
-    H --> M[Prediction Logging]
-    M --> N[JSONL Prediction Records]
-    N --> O[Evidently AI Drift Detection]
-    O --> P[Pushgateway]
-    P --> K
-    Q[GitHub Repository] --> R[GitHub Actions CI]
-    R --> I
-```
+![Architecture](docs/images/architecture-diagram.png)
 
 ## Project Screenshots
 
